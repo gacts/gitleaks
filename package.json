@@ -3,8 +3,9 @@
   "description": "Installs and runs gitleaks in your actions workflow",
   "scripts": {
     "lint": "",
+    "test": "node --test \"src/**/*.test.ts\"",
     "fmt": "npx prettier --write ./*.{js,ts} ./src",
-    "build": "npx tsc --noEmit && npx rolldown -c rolldown.config.ts"
+    "build": "npx tsc && npx rolldown -c rolldown.config.ts"
   },
   "repository": {
     "type": "git",

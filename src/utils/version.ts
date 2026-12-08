@@ -1,20 +1,21 @@
-import { access } from 'fs/promises'
-import { join } from 'path'
+import { getOctokit } from '@actions/github'
 
-const TRUE_VALUES = new Set(['true', '1', 'yes', 'on'])
+/** Strips a leading `v`/`V` prefix and surrounding whitespace from a version string. */
+export const stripVersionPrefix = (v: string): string => v.trim().replace(/^[vV]/, '')
 
 /**
- * Converts a string to a boolean value. Returns true for 'true', '1', 'yes', 'on' (case-insensitive), and false
- * for any other value.
+ * Fetches the latest release version of gitleaks from GitHub.
  */
-export const stringToBool = (value: string): boolean =>
-  TRUE_VALUES.has(
-    value
-      .trim()
-      .replace(/^(['"`])(.*)\1$/, '$2')
-      .trim()
-      .toLowerCase()
-  )
+export const latestVersion = async (githubAuthToken: string): Promise<string> => {
+  const octokit = getOctokit(githubAuthToken)
+
+  const latest = await octokit.rest.repos.getLatestRelease({
+    owner: 'gitleaks',
+    repo: 'gitleaks',
+  })
+
+  return stripVersionPrefix(latest.data.tag_name)
+}
 
 /**
  * Parses a version string in the format of "major.minor.patch" and returns an object with the major, minor, and
@@ -43,18 +44,4 @@ export const parseVersion = (version: string): { major: number; minor: number; p
   }
 
   return { major, minor, patch }
-}
-
-/**
- * Checks if the given directory is a Git repository by checking for the presence of a `.git` (file for submodules
- * or folder for regular repos) in the given directory.
- */
-export const isGitRepo = async (dir: string): Promise<boolean> => {
-  try {
-    await access(join(dir, '.git'))
-
-    return true
-  } catch {
-    return false
-  }
 }

@@ -1,21 +1,4 @@
-import { getOctokit } from '@actions/github'
-import { parseVersion } from './utils'
-
-/**
- * Fetches the latest release version of gitleaks from GitHub.
- */
-export const latestVersion = async (githubAuthToken: string): Promise<string> => {
-  const octokit = getOctokit(githubAuthToken)
-
-  const latest = await octokit.rest.repos.getLatestRelease({
-    owner: 'gitleaks',
-    repo: 'gitleaks',
-  })
-
-  return latest.data.tag_name.trim().replace(/^[vV]/, '') // strip the 'v' prefix
-}
-
-const BASE_URL = 'https://github.com/gitleaks/gitleaks/releases/download/'
+import { parseVersion, stripVersionPrefix } from './version.ts'
 
 /**
  * Builds the download URL for a given platform, architecture, and version.
@@ -24,13 +7,14 @@ const BASE_URL = 'https://github.com/gitleaks/gitleaks/releases/download/'
  * @throws {Error} on an invalid version or an unsupported platform/arch combination
  */
 export const distUrl = (platform: typeof process.platform, arch: typeof process.arch, version: string): URL => {
-  version = version.trim().replace(/^[vV]/, '') // strip the 'v' prefix
+  version = stripVersionPrefix(version)
   const { major } = parseVersion(version) ?? {}
 
   if (major === undefined) {
     throw new Error(`Invalid version: ${version}`)
   }
 
+  const BASE_URL = 'https://github.com/gitleaks/gitleaks/releases/download/'
   const asset = (name: string): URL => new URL(`${BASE_URL}v${version}/${name}`)
   const unsupported = (): Error => new Error(`Unsupported platform/arch (${platform}/${arch}) for v${version}`)
 
