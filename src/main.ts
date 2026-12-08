@@ -3,7 +3,7 @@ import { exec } from '@actions/exec'
 import { readFile, stat } from 'fs/promises'
 import { tmpdir } from 'os'
 import { dirname, join } from 'path'
-import { inputs, outputs, publishOutputs } from './action.ts'
+import { inputs, outputs } from './action.ts'
 import { latestVersion } from './utils/version.ts'
 import { checkInstall, install } from './utils/install.ts'
 import { buildRunArgs, findConfigFile } from './utils/run.ts'
@@ -48,7 +48,6 @@ try {
   const binPath = await install(version)
   addPath(dirname(binPath))
   outputs.gitleaksBin.value = binPath
-  publishOutputs() // emit the binary path before the run so it survives a later failure
   endGroup()
 
   startGroup('🧪 Installation check')
@@ -76,7 +75,7 @@ try {
 
     outputs.exitCode.value = exitCode
     outputs.sarif.value = reportPath
-    publishOutputs()
+    outputs.publish()
 
     if (inputs.generateSummary) {
       try {

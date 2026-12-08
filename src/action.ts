@@ -38,21 +38,21 @@ type Output<T extends string | number> = {
  *
  * MUTABLE object - values are set during the action run.
  */
-export const outputs: {
-  gitleaksBin: Output<string>
-  sarif: Output<string>
-  exitCode: Output<number>
-} = {
-  gitleaksBin: { name: 'gitleaks-bin', value: null },
-  sarif: { name: 'sarif', value: null },
-  exitCode: { name: 'exit-code', value: null },
-}
+export const outputs = {
+  gitleaksBin: { name: 'gitleaks-bin', value: null } as Output<string>,
+  sarif: { name: 'sarif', value: null } as Output<string>,
+  exitCode: { name: 'exit-code', value: null } as Output<number>,
 
-/** Writes every output whose value has been set to the GitHub Actions runner. */
-export const publishOutputs = (): void => {
-  for (const { name, value } of Object.values(outputs)) {
-    if (value !== null && value !== undefined) {
-      setOutput(name, value)
+  /** Writes every output whose value has been set to the GitHub Actions runner. */
+  publish(): void {
+    for (const out of Object.values(this)) {
+      if (typeof out === 'function') {
+        continue
+      }
+
+      if (out.value !== null && out.value !== undefined) {
+        setOutput(out.name, out.value)
+      }
     }
-  }
+  },
 }
