@@ -14,15 +14,13 @@ export const inputs: Readonly<{
   run: boolean
   failOnError: boolean
   generateSummary: boolean
-  githubToken: string
 }> = Object.freeze({
-  version: stripVersionPrefix(getInput('version', { required: true }).toLowerCase()),
+  version: stripVersionPrefix(getInput('version', { required: true })),
   configPath: getInput('config-path'),
   path: getInput('path'),
   run: stringToBool(getInput('run')),
   failOnError: stringToBool(getInput('fail-on-error')),
   generateSummary: stringToBool(getInput('generate-summary')),
-  githubToken: getInput('github-token'),
 })
 
 // ------------------------------------------------------------------------------------------------

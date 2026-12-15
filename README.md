@@ -84,6 +84,10 @@ jobs:
 > Use `actions/checkout` before the `gacts/gitleaks` step. To scan the full git history, set `fetch-depth: 0`
 > (by default, only the latest commit is checked out).
 
+> [!TIP]
+> Use [Dependabot](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/auto-update-actions)
+> to keep this action updated in your repository.
+
 ## Customizing
 
 ### Inputs
@@ -98,7 +102,6 @@ The following inputs can be used as `step.with` keys:
 | `run`              | `boolean` |           `true`          |    no    | Set to `false` to only install GitLeaks without running it       |
 | `fail-on-error`    | `boolean` |           `true`          |    no    | Set to `false` to not fail the step when GitLeaks finds leaks    |
 | `generate-summary` | `boolean` |           `true`          |    no    | Publish the findings to the job summary                          |
-| `github-token`     |  `string` |   `${{ github.token }}`   |    no    | GitHub auth token (used to resolve the `latest` version)         |
 
 ### Outputs
 
@@ -130,9 +133,6 @@ To release a new version:
 - Publish the new release using the repo releases page (the git tag should follow the `vX.Y.Z` format).
 
 Major and minor git tags (`v1` and `v1.2` if you publish a `v1.2.Z` release) will be updated automatically.
-
-> [!TIP]
-> Use [Dependabot](https://bit.ly/45zwLL1) to keep this action updated in your repository.
 
 ## Support
 

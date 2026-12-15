@@ -37,8 +37,8 @@ const publishSummary = async (reportPath: string): Promise<void> => {
 
 try {
   const version = await (async (): Promise<string> => {
-    if (inputs.version.toLowerCase().trim() === 'latest') {
-      return await latestVersion(inputs.githubToken)
+    if (inputs.version.toLowerCase() === 'latest') {
+      return await latestVersion()
     }
 
     return inputs.version
