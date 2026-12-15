@@ -1,20 +1,33 @@
-import { getOctokit } from '@actions/github'
-
 /** Strips a leading `v`/`V` prefix and surrounding whitespace from a version string. */
 export const stripVersionPrefix = (v: string): string => v.trim().replace(/^[vV]/, '')
 
 /**
  * Fetches the latest release version of gitleaks from GitHub.
+ *
+ * Uses the "magic" `/releases/latest` link instead of the GitHub API - GitHub redirects it to the tag URL
+ * (e.g. `/gitleaks/gitleaks/releases/tag/vX.Y.Z`). This avoids the API rate limits, needs no auth token
+ * and hits github.com directly (so it also works on non-GitHub runners like Forgejo/Codeberg).
+ *
+ * @throws {Error} on a non-200 response or an unexpected final URL
  */
-export const latestVersion = async (githubAuthToken: string): Promise<string> => {
-  const octokit = getOctokit(githubAuthToken)
-
-  const latest = await octokit.rest.repos.getLatestRelease({
-    owner: 'gitleaks',
-    repo: 'gitleaks',
+export const latestVersion = async (): Promise<string> => {
+  const resp = await fetch('https://github.com/gitleaks/gitleaks/releases/latest', {
+    method: 'HEAD',
+    redirect: 'follow',
   })
 
-  return stripVersionPrefix(latest.data.tag_name)
+  if (!resp.ok) {
+    throw new Error(`Failed to fetch latest version: ${resp.status} ${resp.statusText}`)
+  }
+
+  // resp.url is the final URL after all redirects: /gitleaks/gitleaks/releases/tag/vX.Y.Z
+  const tag = resp.url.split('/').pop() ?? ''
+
+  if (!tag || !resp.url.includes('/releases/tag/')) {
+    throw new Error(`Unexpected final URL: ${resp.url}`)
+  }
+
+  return stripVersionPrefix(tag)
 }
 
 /**

@@ -27,10 +27,6 @@ inputs:
     description: Set "true" to generate a summary of the GitLeaks run
     required: false
     default: 'true'
-  github-token:
-    description: GitHub auth token. Since there's a default, this is typically not supplied by the user
-    required: false
-    default: ${{ github.token }}
 
 outputs:
   gitleaks-bin:
