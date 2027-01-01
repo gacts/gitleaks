@@ -33,8 +33,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "prettier": "^3.10.3",
-    "rolldown": "^1.5.0",
-    "typescript": "^7.0.2"
+    "rolldown": "^1.6.0",
+    "typescript": "^7.1.2"
   },
   "volta": {
     "node": "24"
